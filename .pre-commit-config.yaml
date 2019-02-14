@@ -1,0 +1,64 @@
+# Shift-left secret + IaC scanning on every commit.
+# Install:  pre-commit install && pre-commit install --hook-type pre-push
+# Run all:  pre-commit run --all-files
+# Versions are pinned; bump deliberately via `pre-commit autoupdate`.
+---
+minimum_pre_commit_version: "3.5.0"
+default_install_hook_types:
+  - pre-commit
+  - pre-push
+fail_fast: false
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.6.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-merge-conflict
+      - id: check-added-large-files
+        args: ["--maxkb=512"]
+      - id: check-yaml
+        args: ["--allow-multiple-documents"]
+        exclude: ^policies/kyverno/
+
+  # ----- Secret detection (defence in depth: three independent engines) -----
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.18.4
+    hooks:
+      - id: gitleaks
+
+  - repo: https://github.com/trufflesecurity/trufflehog
+    rev: v3.82.6
+    hooks:
+      - id: trufflehog
+        name: trufflehog (verified secrets)
+        entry: trufflehog git file://. --since-commit HEAD --only-verified --fail
+        language: golang
+        pass_filenames: false
+
+  - repo: https://github.com/Yelp/detect-secrets
+    rev: v1.5.0
+    hooks:
+      - id: detect-secrets
+        args: ["--baseline", ".secrets.baseline"]
+        exclude: ^\.secrets\.baseline$
+
+  # ----- Infrastructure-as-Code scanning -----
+  - repo: https://github.com/bridgecrewio/checkov
+    rev: "3.2.257"
+    hooks:
+      - id: checkov
+        args: ["--config-file", "configs/.checkov.yaml"]
+
+  - repo: https://github.com/aquasecurity/tfsec
+    rev: v1.28.11
+    hooks:
+      - id: tfsec
+
+  # ----- YAML hygiene (same config as CI) -----
+  - repo: https://github.com/adrienverge/yamllint
+    rev: v1.35.1
+    hooks:
+      - id: yamllint
+        args: ["-c", ".yamllint.yaml"]

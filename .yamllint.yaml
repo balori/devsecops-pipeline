@@ -1,0 +1,19 @@
+extends: default
+
+# JSON baselines and non-YAML tool files are not linted here.
+ignore: |
+  .secrets.baseline
+
+rules:
+  line-length: disable
+  document-start: disable
+  comments-indentation: disable
+  truthy:
+    check-keys: false
+  indentation:
+    spaces: 2
+    indent-sequences: consistent
+  braces:
+    max-spaces-inside: 1
+  brackets:
+    max-spaces-inside: 1

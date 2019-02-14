@@ -1,0 +1,8 @@
+# Scan artifacts produced by scripts/security-scan.sh and CI scanners.
+*.sarif
+sbom.spdx.json
+kubeconform.tar.gz
+kubeconform
+
+# Local pre-commit / tool caches
+.pre-commit-cache/
