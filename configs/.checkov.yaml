@@ -1,0 +1,36 @@
+# Checkov configuration for IaC scanning.
+# Consumed via: checkov --config-file configs/.checkov.yaml
+# Docs: https://www.checkov.io/2.Basics/CLI%20Command%20Reference.html
+---
+directory:
+  - .
+
+framework:
+  - terraform
+  - kubernetes
+  - helm
+  - dockerfile
+  - github_actions
+
+# Emit machine-readable output for the pipeline plus a human summary.
+output:
+  - cli
+  - sarif
+
+compact: true
+quiet: true
+
+# Fail on HIGH/CRITICAL findings; softer categories are reported, not blocking.
+hard-fail-on:
+  - HIGH
+  - CRITICAL
+
+# Skip vendored and generated trees.
+skip-path:
+  - ".*/node_modules/.*"
+  - ".*/\\.terraform/.*"
+
+# Suppressions — each MUST be justified here and revisited quarterly.
+skip-check:
+  # CKV_K8S_21: default namespace — demo manifests are illustrative only.
+  - CKV_K8S_21

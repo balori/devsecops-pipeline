@@ -1,0 +1,16 @@
+# Trivy ignore file — every entry MUST carry a justification and an expiry.
+# Format: CVE / misconfig ID, optionally scoped, one per line.
+# Review cadence: quarterly (see docs/compliance-mapping.md — Vulnerability Mgmt).
+
+# ----------------------------------------------------------------------------
+# Accepted risks (expire on the date shown; drop the line once patched).
+# ----------------------------------------------------------------------------
+
+# CVE-2023-45853 — zlib/minizip; not reachable from our runtime code path.
+# Owner: platform-security  Expires: 2026-10-01
+CVE-2023-45853
+
+# AVD-DS-0002 — base image runs as a non-root UID via distroless "nonroot";
+# Trivy cannot detect the numeric USER, verified manually in docker/Dockerfile.secure.
+# Owner: platform-security  Expires: 2026-10-01
+AVD-DS-0002

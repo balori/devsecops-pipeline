@@ -1,0 +1,35 @@
+# Trivy configuration — container, filesystem and IaC scanning.
+# Consumed via: trivy --config configs/trivy.yaml <subcommand> <target>
+# Docs: https://aquasecurity.github.io/trivy/latest/docs/references/configuration/config-file/
+---
+# Fail the build on actionable severities only; ignore unfixed noise so the
+# gate stays signal-heavy.
+severity:
+  - HIGH
+  - CRITICAL
+
+ignore-unfixed: true
+exit-code: 1
+timeout: 10m
+
+scan:
+  scanners:
+    - vuln
+    - secret
+    - misconfig
+  skip-dirs:
+    - "**/node_modules"
+    - "**/.terraform"
+
+vulnerability:
+  type:
+    - os
+    - library
+
+misconfiguration:
+  # Terraform/Kubernetes/Dockerfile misconfig checks.
+  include-non-failures: false
+
+report:
+  format: table
+  ignorefile: configs/.trivyignore
