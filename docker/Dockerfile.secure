@@ -1,0 +1,36 @@
+# syntax=docker/dockerfile:1.7
+# Hardened reference image: pinned bases, multi-stage, non-root, distroless
+# runtime. Scanned by Trivy/Dockle in the container-scan pipeline stage.
+
+# ---- Build stage -----------------------------------------------------------
+# Pinned to an immutable version tag. Renovate/Dependabot appends the resolved
+# @sha256 digest on first CI run to close the tag-mutation gap.
+FROM node:20.15.1-bookworm-slim AS build
+
+WORKDIR /app
+
+# Install deps against the lockfile only, then prune to production.
+COPY package.json package-lock.json ./
+RUN --mount=type=cache,target=/root/.npm \
+    npm ci --no-audit --no-fund
+
+COPY . .
+RUN npm run build && npm prune --omit=dev
+
+# ---- Runtime stage (distroless, non-root) ----------------------------------
+FROM gcr.io/distroless/nodejs20-debian12:nonroot
+
+WORKDIR /app
+
+# distroless "nonroot" resolves to UID/GID 65532.
+USER 65532:65532
+
+COPY --from=build --chown=65532:65532 /app/node_modules ./node_modules
+COPY --from=build --chown=65532:65532 /app/dist ./dist
+COPY --from=build --chown=65532:65532 /app/package.json ./package.json
+
+ENV NODE_ENV=production
+EXPOSE 8080
+
+# No shell in the image; exec form only.
+ENTRYPOINT ["/nodejs/bin/node", "dist/server.js"]
