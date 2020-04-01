@@ -1,0 +1,36 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: require-labels
+  annotations:
+    policies.kyverno.io/title: Require Recommended Labels
+    policies.kyverno.io/category: Best Practices
+    policies.kyverno.io/severity: medium
+    policies.kyverno.io/subject: Pod, Workload
+    policies.kyverno.io/description: >-
+      Workloads must carry the recommended app.kubernetes.io labels so that
+      inventory, ownership and cost-attribution queries work across the fleet.
+      This mirrors the OPA require_labels policy enforced at CI time.
+spec:
+  validationFailureAction: Enforce
+  background: true
+  rules:
+    - name: require-app-kubernetes-io-labels
+      match:
+        any:
+          - resources:
+              kinds:
+                - Deployment
+                - StatefulSet
+                - DaemonSet
+                - Job
+      validate:
+        message: >-
+          The labels app.kubernetes.io/name, app.kubernetes.io/version and
+          app.kubernetes.io/managed-by are required on all workloads.
+        pattern:
+          metadata:
+            labels:
+              app.kubernetes.io/name: "?*"
+              app.kubernetes.io/version: "?*"
+              app.kubernetes.io/managed-by: "?*"
