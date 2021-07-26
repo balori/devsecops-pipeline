@@ -1,0 +1,43 @@
+name: Validate (DevSecOps policies)
+
+on:
+  push:
+    branches: [main]
+    paths: ['05-devsecops-pipeline/**']
+  pull_request:
+    paths: ['05-devsecops-pipeline/**']
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: 05-devsecops-pipeline
+
+jobs:
+  policy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4.1.7
+
+      - name: Set up OPA
+        uses: open-policy-agent/setup-opa@v2.2.0
+        with:
+          version: 1.4.2
+
+      - name: Install kubeconform + yamllint
+        run: |
+          curl -fsSL -o kubeconform.tar.gz \
+            https://github.com/yannh/kubeconform/releases/download/v0.6.7/kubeconform-linux-amd64.tar.gz
+          tar xf kubeconform.tar.gz && sudo mv kubeconform /usr/local/bin/
+          pipx install yamllint==1.35.1
+
+      - name: make validate
+        run: make validate
+
+  actionlint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4.1.7
+      - name: Lint workflows
+        uses: raven-actions/actionlint@v2.0.0
