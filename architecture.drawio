@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2026-07-22T00:00:00.000Z" agent="VS Code" version="24.0.0">
+  <diagram name="DevSecOps Pipeline" id="sec-arch">
+    <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1200">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <!-- Pipeline Stages -->
+        <mxCell id="precommit" value="🔒 Pre-Commit Hooks&lt;br&gt;truffleHog | gitleaks | detect-secrets" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#666666;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="200" height="55"/>
+        </mxCell>
+        <mxCell id="sast" value="🔍 SAST&lt;br&gt;SonarQube | Semgrep" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="280" y="40" width="160" height="55"/>
+        </mxCell>
+        <mxCell id="sca" value="📦 SCA&lt;br&gt;Snyk | OWASP DC" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="480" y="40" width="150" height="55"/>
+        </mxCell>
+        <mxCell id="container" value="🐳 Container Scan&lt;br&gt;Trivy | Dockle" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFE6CC;strokeColor=#D79B00;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="670" y="40" width="160" height="55"/>
+        </mxCell>
+        <mxCell id="iac" value="🏗️ IaC Scan&lt;br&gt;Checkov | tfsec" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFE6CC;strokeColor=#D79B00;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="870" y="40" width="150" height="55"/>
+        </mxCell>
+        <mxCell id="registry" value="📋 Registry&lt;br&gt;ECR Scan / ACR Defender" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1D5E7;strokeColor=#9673A6;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1060" y="40" width="170" height="55"/>
+        </mxCell>
+
+        <!-- Pipeline arrows -->
+        <mxCell id="arr1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;" edge="1" parent="1" source="precommit" target="sast"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="arr2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;" edge="1" parent="1" source="sast" target="sca"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="arr3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;" edge="1" parent="1" source="sca" target="container"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="arr4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;" edge="1" parent="1" source="container" target="iac"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="arr5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;" edge="1" parent="1" source="iac" target="registry"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- Deployment gates -->
+        <mxCell id="opa" value="🚪 OPA Gate&lt;br&gt;(Rego Policies)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1060" y="140" width="130" height="55"/>
+        </mxCell>
+        <mxCell id="kyverno" value="🚪 Kyverno&lt;br&gt;(K8s Policies)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1060" y="220" width="130" height="55"/>
+        </mxCell>
+
+        <!-- DAST -->
+        <mxCell id="dast" value="🕷️ DAST&lt;br&gt;OWASP ZAP Scan" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8CECC;strokeColor=#B85450;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1060" y="310" width="150" height="55"/>
+        </mxCell>
+
+        <!-- Runtime -->
+        <mxCell id="falco" value="🛡️ Falco&lt;br&gt;(Runtime Threat Detection)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8CECC;strokeColor=#B85450;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="40" y="400" width="180" height="55"/>
+        </mxCell>
+        <mxCell id="guardduty" value="🛡️ GuardDuty&lt;br&gt;(AWS Threat Detection)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFE6CC;strokeColor=#D79B00;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="260" y="400" width="180" height="55"/>
+        </mxCell>
+        <mxCell id="defender" value="🛡️ Azure Defender&lt;br&gt;(Threat Protection)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="480" y="400" width="180" height="55"/>
+        </mxCell>
+
+        <!-- Compliance -->
+        <mxCell id="sechub" value="📊 AWS Security Hub&lt;br&gt;(Compliance)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFE6CC;strokeColor=#D79B00;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="40" y="500" width="180" height="55"/>
+        </mxCell>
+        <mxCell id="azsec" value="📊 Azure Security Center&lt;br&gt;(Compliance)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="260" y="500" width="180" height="55"/>
+        </mxCell>
+
+        <!-- SBOM -->
+        <mxCell id="sbom" value="📋 SBOM&lt;br&gt;Syft + Grype" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="700" y="400" width="140" height="55"/>
+        </mxCell>
+
+        <!-- Compliance badges -->
+        <mxCell id="soc2" value="✅ SOC2" style="ellipse;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="700" y="500" width="80" height="40"/>
+        </mxCell>
+        <mxCell id="pci" value="✅ PCI-DSS" style="ellipse;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="800" y="500" width="80" height="40"/>
+        </mxCell>
+        <mxCell id="hipaa" value="✅ HIPAA" style="ellipse;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="900" y="500" width="80" height="40"/>
+        </mxCell>
+
+        <!-- Arrows to runtime -->
+        <mxCell id="ar6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;" edge="1" parent="1" source="registry" target="falco"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="ar7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;" edge="1" parent="1" source="registry" target="dast"><mxGeometry relative="1" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
